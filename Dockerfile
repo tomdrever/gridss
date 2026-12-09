@@ -46,7 +46,7 @@ RUN mvn -Dmaven.artifact.threads=8 verify && rm -rf target
 # Build GRIDSS jar
 ARG GRIDSS_VERSION
 COPY src /opt/gridss/src
-RUN mvn -T 1C -Drevision=${GRIDSS_VERSION} package && \
+RUN mvn -X -e -T 1C -Drevision=${GRIDSS_VERSION} package && \
 	cp target/gridss-${GRIDSS_VERSION}-gridss-jar-with-dependencies.jar /opt/gridss/
 
 FROM gridss_c_build_environment AS gridss
@@ -93,17 +93,17 @@ RUN mkdir /opt/samtools && \
 ### Repeat Masker and dependencies
 RUN mkdir /opt/trf && \
 	cd /opt/trf && \
-	wget http://tandem.bu.edu/trf/downloads/trf407b.linux64 && \
+	wget https://github.com/Benson-Genomics-Lab/TRF/releases/download/v4.09.1/trf409.linux64 && \
 	chmod +x trf*.linux64 && \
 	ln -s trf*.linux64 trf
 # Turns out we need makeblastdb as well as rmblastn (https://github.com/PapenfussLab/gridss/issues/535)
 RUN mkdir /opt/rmblast && \
 	cd /opt/rmblast && \
-	wget http://www.repeatmasker.org/rmblast-2.11.0+-x64-linux.tar.gz && \
-	tar --no-anchored --strip-components 2 -xvzf rmblast-2.11.0+-x64-linux.tar.gz rmblastn makeblastdb && \
-	rm rmblast-2.11.0+-x64-linux.tar.gz
+	wget https://www.repeatmasker.org/rmblast/rmblast-2.17.0+-x64-linux.tar.gz && \
+	tar --no-anchored --strip-components 2 -xvzf rmblast-2.17.0+-x64-linux.tar.gz rmblastn makeblastdb && \
+	rm rmblast-2.17.0+-x64-linux.tar.gz
 RUN cd /opt/ && \
-	wget http://www.repeatmasker.org/RepeatMasker/RepeatMasker-4.1.2-p1.tar.gz && \
+	wget https://www.repeatmasker.org/RepeatMasker/RepeatMasker-4.2.3.tar.gz && \
 	tar zxf RepeatMasker-*.tar.gz && \
 	rm RepeatMasker-*.tar.gz
 ### Kraken2 and dependencies
